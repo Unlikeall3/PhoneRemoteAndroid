@@ -26,8 +26,11 @@ jobs:
 
       - name: Android SDK packages
         run: |
-          yes | sdkmanager --sdk_root=$ANDROID_HOME --licenses > /dev/null || true
-          sdkmanager --sdk_root=$ANDROID_HOME "platforms;android-35" "build-tools;35.0.0"
+          SDKMANAGER=$(find "$ANDROID_HOME" -path "*/cmdline-tools/*/bin/sdkmanager" -o -path "*/cmdline-tools/bin/sdkmanager" 2>/dev/null | sort -V | tail -n 1)
+          echo "Using sdkmanager: $SDKMANAGER"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platforms;android-35" "build-tools;35.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
